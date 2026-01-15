@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>English 5 Speaking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+ font-family:"Comic Sans MS",Arial;
+ background:#e3f2fd;padding:16px
+}
+.container{
+ max-width:950px;margin:auto;
+ background:#fff;padding:20px;
+ border-radius:24px;
+ box-shadow:0 10px 28px rgba(0,0,0,.2)
+}
+h1,h2{text-align:center;color:#0d47a1}
+.card{
+ background:#f5fbff;
+ padding:16px;margin-top:14px;
+ border-radius:18px;
+ border:2px dashed #90caf9
+}
+input,select,textarea{
+ width:100%;padding:10px;
+ border-radius:12px;
+ border:2px solid #90caf9;
+ margin-top:6px
+}
+button{
+ width:100%;padding:12px;
+ margin-top:10px;
+ background:#1565c0;color:white;
+ border:none;border-radius:22px;
+ font-size:16px;cursor:pointer
+}
+.wrong{
+ background:#ffcdd2;
+ padding:6px 10px;
+ border-radius:12px;
+ margin:4px;display:inline-block
+}
+.correct{
+ background:#c8e6c9;
+ padding:6px 10px;
+ border-radius:12px;
+ margin:4px;display:inline-block;
+ cursor:pointer;font-weight:bold
+}
+.certificate{
+ display:none;margin-top:20px;
+ padding:24px;border-radius:22px;
+ border:6px double #fbc02d;
+ text-align:center
+}
+.star{font-size:28px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🎤 English 5 Speaking</h1>
+<h2>Hoa Khuong 2 Primary School</h2>
+
+<div class="card">
+<input id="studentName" placeholder="Student name">
+<input id="studentClass" placeholder="Class (5/1)">
+</div>
+
+<div class="card">
+<select id="unit"></select>
+<p><b>📘 Sample sentence (SGK)</b></p>
+<p id="sample"></p>
+<button onclick="speak(sample.innerText)">🔊 Listen</button>
+</div>
+
+<div class="card">
+<textarea id="studentText" rows="3"
+placeholder="Press the microphone and speak..."></textarea>
+<button onclick="startSpeak()">🎙 Start speaking</button>
+</div>
+
+<div class="card">
+<h3>🤖 Correction</h3>
+<div id="feedback"></div>
+</div>
+
+<div class="certificate" id="cert">
+<h2>CERTIFICATE OF ENGLISH SPEAKING</h2>
+<p>This is proudly presented to</p>
+<h3 id="cName"></h3>
+<p id="cClass"></p>
+<p id="cUnit"></p>
+<div class="star" id="cStar"></div>
+<p>🌟 Keep practising English!</p>
+</div>
+
+</div>
+
+<audio id="clap"
+src="https://www.soundjay.com/human/applause-8.mp3"></audio>
+
+<script>
+function speak(text){
+ let u=new SpeechSynthesisUtterance(text);
+ u.lang="en-GB";u.rate=0.75;
+ speechSynthesis.speak(u);
+}
+
+/* ===== UNITS 1–20 ===== */
+const units={
+1:{sample:"I’m Hoang. I’m in class 5/3. I live in the countryside.",
+ words:["i’m","class","live","countryside"]},
+2:{sample:"I live in a house. My address is 65 Le Loi Street.",
+ words:["live","house","address","street"]},
+3:{sample:"He is Australian. He is friendly.",
+ words:["australian","friendly"]},
+4:{sample:"In my free time, I read books.",
+ words:["free","time","read","books"]},
+5:{sample:"I would like to be a teacher.",
+ words:["would","like","teacher"]},
+6:{sample:"Go past the library. The computer room is on your left.",
+ words:["go","past","library","computer","room","left"]},
+7:{sample:"She likes doing projects.",
+ words:["likes","doing","projects"]},
+8:{sample:"The books are on the table.",
+ words:["books","table"]},
+9:{sample:"Yesterday, I played outside.",
+ words:["yesterday","played","outside"]},
+10:{sample:"Last weekend, I visited Ba Na Hills.",
+ words:["visited","weekend"]},
+11:{sample:"My family took a boat trip.",
+ words:["family","boat","trip"]},
+12:{sample:"At Tet, I decorate the house.",
+ words:["tet","decorate","house"]},
+13:{sample:"On Children’s Day, we have gifts.",
+ words:["children’s","day","gifts"]},
+14:{sample:"I do morning exercise.",
+ words:["morning","exercise"]},
+15:{sample:"I have a headache.",
+ words:["headache"]},
+16:{sample:"In winter, it is cold.",
+ words:["winter","cold"]},
+17:{sample:"The tortoise ran slowly.",
+ words:["tortoise","slowly"]},
+18:{sample:"I go to school by bus.",
+ words:["bus"]},
+19:{sample:"Hoi An is beautiful.",
+ words:["beautiful"]},
+20:{sample:"I will visit my grandparents.",
+ words:["visit","grandparents"]}
+};
+
+/* LOAD UNITS */
+const unitSel=document.getElementById("unit");
+for(let i=1;i<=20;i++){
+ unitSel.innerHTML+=`<option value="${i}">Unit ${i}</option>`;
+}
+unitSel.onchange=()=>sample.innerText=units[unitSel.value].sample;
+unitSel.onchange();
+
+/* SPEECH */
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const recog=new SpeechRecognition();
+recog.lang="en-GB";
+
+function startSpeak(){recog.start();}
+
+recog.onresult=e=>{
+ let said=e.results[0][0].transcript.toLowerCase();
+ studentText.value=said;
+ fixWords(said);
+};
+
+function fixWords(said){
+ let model=units[unitSel.value].words;
+ let arr=said.split(" ");
+ let html="";
+ let miss=0;
+
+ arr.forEach(w=>{
+   if(!model.includes(w)){
+     miss++;
+     let correct=model.find(x=>x[0]==w[0])||w;
+     html+=`<span class="wrong">${w}</span>
+            <span class="correct" onclick="speak('${correct}')">
+            🔊 ${correct}</span>`;
+   }
+ });
+
+ feedback.innerHTML=html||"✅ Good speaking!";
+ clap.play();
+ showCert(4-miss>1?4-miss:2);
+}
+
+/* CERT */
+function showCert(star){
+ cert.style.display="block";
+ cName.innerText=studentName.value;
+ cClass.innerText="Class: "+studentClass.value;
+ cUnit.innerText="Unit "+unitSel.value;
+ cStar.innerText="⭐".repeat(star);
+}
+</script>
+</body>
+</html>
